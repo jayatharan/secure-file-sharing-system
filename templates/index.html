@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure File Sharing System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #f6f7fb; }
+    header { margin-bottom: 1.5rem; }
+    h1 { margin-bottom: 0.25rem; }
+    .card { background: #fff; border: 1px solid #e1e4ea; border-radius: 6px; padding: 1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    form { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    input[type="file"] { flex: 1; }
+    button { padding: 0.5rem 1rem; border: none; border-radius: 4px; background: #2f5bea; color: #fff; cursor: pointer; }
+    button:hover { background: #2549c4; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #e6e9ef; }
+    th { background: #eef1f7; }
+    .flash { margin: 0.5rem 0; padding: 0.75rem; background: #e6f4ff; border: 1px solid #b6daff; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Secure File Sharing System</h1>
+    <p>Upload files; they are stored encrypted and decrypted on download.</p>
+  </header>
+
+  <section class="card">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}
+          <div class="flash">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('upload_file') }}">
+      <input type="file" name="file" required />
+      <button type="submit">Upload & Encrypt</button>
+    </form>
+
+    {% if files %}
+      <table>
+        <thead>
+          <tr>
+            <th>Original Name</th>
+            <th>Encrypted File</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in files %}
+            <tr>
+              <td>{{ f.original }}</td>
+              <td>{{ f.encrypted }}</td>
+              <td><a href="{{ url_for('download_file', encrypted_name=f.encrypted) }}">Download (decrypt)</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No encrypted files yet.</p>
+    {% endif %}
+  </section>
+</body>
+</html>
